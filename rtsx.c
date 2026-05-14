@@ -76,7 +76,7 @@ static const char* host_info(struct Scsi_Host *host)
 	return "SCSI emulation for RTS5227";
 }
 
-static int slave_alloc (struct scsi_device *sdev)
+static int sdev_init (struct scsi_device *sdev)
 {
 	/*
 	 * Set the INQUIRY transfer length to 36.  We don't use any of
@@ -87,7 +87,7 @@ static int slave_alloc (struct scsi_device *sdev)
 	return 0;
 }
 
-static int slave_configure(struct scsi_device *sdev)
+static int sdev_configure(struct scsi_device *sdev, struct queue_limits *ql)
 {
 	/* Scatter-gather buffers (all but the last) must have a length
 	 * divisible by the bulk maxpacket size.  Otherwise a data packet
@@ -97,7 +97,7 @@ static int slave_configure(struct scsi_device *sdev)
 	 * mask.  Guaranteeing proper alignment of the first buffer will
 	 * have the desired effect because, except at the beginning and
 	 * the end, scatter-gather buffers follow page boundaries. */
-	blk_queue_dma_alignment(sdev->request_queue, (512 - 1));
+	// queue_dma_alignment(sdev->request_queue, (512 - 1));
 
 	/* Set the SCSI level to at least 2.  We'll leave it at 3 if that's
 	 * what is originally reported.  We need this to avoid confusing
@@ -255,8 +255,8 @@ static struct scsi_host_template rtsx_host_template = {
 	
 	.this_id =			-1,
 
-	.slave_alloc =			slave_alloc,
-	.slave_configure =		slave_configure,
+	.sdev_init =			sdev_init,
+	.sdev_configure =		sdev_configure,
 
 	
 	.sg_tablesize =			SG_ALL,
